@@ -3,12 +3,14 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/JerDDL360/sistema-gestion-escuela-surf/alumnos"
+	"github.com/JerDDL360/sistema-gestion-escuela-surf/api"
 	"github.com/JerDDL360/sistema-gestion-escuela-surf/clases"
 	"github.com/JerDDL360/sistema-gestion-escuela-surf/instructores"
 	"github.com/JerDDL360/sistema-gestion-escuela-surf/reservas"
@@ -19,15 +21,15 @@ import (
 // lector permite recibir datos ingresados por el usuario desde la consola.
 var lector = bufio.NewReader(os.Stdin)
 
-// leerTexto obtiene una línea de texto y elimina espacios innecesarios.
+// leerTexto obtiene una linea de texto y elimina espacios innecesarios.
 func leerTexto(mensaje string) string {
 	fmt.Print(mensaje)
 	texto, _ := lector.ReadString('\n')
 	return strings.TrimSpace(texto)
 }
 
-// leerEntero solicita un número entero y repite la petición
-// cuando el usuario introduce un dato que no es válido.
+// leerEntero solicita un numero entero y repite la peticion
+// cuando el usuario introduce un dato no valido.
 func leerEntero(mensaje string) int {
 	for {
 		texto := leerTexto(mensaje)
@@ -37,12 +39,11 @@ func leerEntero(mensaje string) int {
 			return numero
 		}
 
-		fmt.Println("Ingrese un número válido.")
+		fmt.Println("Ingrese un numero valido.")
 	}
 }
 
 // leerFecha convierte la fecha ingresada al formato utilizado por Go.
-// Se utiliza el formato AAAA-MM-DD para evitar fechas incorrectas.
 func leerFecha(mensaje string) time.Time {
 	for {
 		texto := leerTexto(mensaje)
@@ -52,26 +53,25 @@ func leerFecha(mensaje string) time.Time {
 			return fecha
 		}
 
-		fmt.Println("Fecha inválida. Utilice el formato AAAA-MM-DD.")
+		fmt.Println("Fecha invalida. Utilice el formato AAAA-MM-DD.")
 	}
 }
 
 // menuAlumnos permite registrar y consultar los alumnos de la escuela.
 func menuAlumnos(s *sistema.Sistema) {
 	for {
-		fmt.Println("\n--- Gestión de alumnos ---")
+		fmt.Println("\n--- Gestion de alumnos ---")
 		fmt.Println("1. Registrar alumno")
 		fmt.Println("2. Listar alumnos")
 		fmt.Println("0. Volver")
-		opcion := leerEntero("Seleccione una opción: ")
+		opcion := leerEntero("Seleccione una opcion: ")
 
 		switch opcion {
 		case 1:
-			// Se solicitan los datos y se crea el alumno mediante su constructor.
 			id := leerEntero("ID: ")
 			nombre := leerTexto("Nombre: ")
 			edad := leerEntero("Edad: ")
-			telefono := leerTexto("Teléfono: ")
+			telefono := leerTexto("Telefono: ")
 			nivel := leerTexto("Nivel (Principiante, Intermedio, Avanzado): ")
 
 			alumno, err := alumnos.NewAlumno(id, nombre, edad, telefono, nivel)
@@ -80,7 +80,6 @@ func menuAlumnos(s *sistema.Sistema) {
 				continue
 			}
 
-			// El sistema comprueba los datos antes de guardar el alumno.
 			if err := s.RegistrarAlumno(alumno); err != nil {
 				fmt.Println("Error:", err)
 			} else {
@@ -88,7 +87,6 @@ func menuAlumnos(s *sistema.Sistema) {
 			}
 
 		case 2:
-			// Se obtiene la lista de alumnos registrados y se muestran sus datos.
 			lista := s.ListarAlumnos()
 			if len(lista) == 0 {
 				fmt.Println("No hay alumnos registrados.")
@@ -96,7 +94,7 @@ func menuAlumnos(s *sistema.Sistema) {
 			}
 
 			for _, alumno := range lista {
-				fmt.Printf("ID: %d | Nombre: %s | Edad: %d | Teléfono: %s | Nivel: %s\n",
+				fmt.Printf("ID: %d | Nombre: %s | Edad: %d | Telefono: %s | Nivel: %s\n",
 					alumno.ID(), alumno.Nombre(), alumno.Edad(),
 					alumno.Telefono(), alumno.Nivel())
 			}
@@ -104,7 +102,7 @@ func menuAlumnos(s *sistema.Sistema) {
 		case 0:
 			return
 		default:
-			fmt.Println("Opción no válida.")
+			fmt.Println("Opcion no valida.")
 		}
 	}
 }
@@ -112,18 +110,17 @@ func menuAlumnos(s *sistema.Sistema) {
 // menuInstructores permite registrar y consultar los instructores.
 func menuInstructores(s *sistema.Sistema) {
 	for {
-		fmt.Println("\n--- Gestión de instructores ---")
+		fmt.Println("\n--- Gestion de instructores ---")
 		fmt.Println("1. Registrar instructor")
 		fmt.Println("2. Listar instructores")
 		fmt.Println("0. Volver")
-		opcion := leerEntero("Seleccione una opción: ")
+		opcion := leerEntero("Seleccione una opcion: ")
 
 		switch opcion {
 		case 1:
-			// Se recopilan los datos necesarios para crear un instructor.
 			id := leerEntero("ID: ")
 			nombre := leerTexto("Nombre: ")
-			telefono := leerTexto("Teléfono: ")
+			telefono := leerTexto("Telefono: ")
 			especialidad := leerTexto("Especialidad: ")
 
 			instructor, err := instructores.NewInstructor(id, nombre, telefono, especialidad)
@@ -132,7 +129,6 @@ func menuInstructores(s *sistema.Sistema) {
 				continue
 			}
 
-			// Se registra el instructor si cumple las validaciones del sistema.
 			if err := s.RegistrarInstructor(instructor); err != nil {
 				fmt.Println("Error:", err)
 			} else {
@@ -140,7 +136,6 @@ func menuInstructores(s *sistema.Sistema) {
 			}
 
 		case 2:
-			// Se muestran todos los instructores almacenados.
 			lista := s.ListarInstructores()
 			if len(lista) == 0 {
 				fmt.Println("No hay instructores registrados.")
@@ -148,7 +143,7 @@ func menuInstructores(s *sistema.Sistema) {
 			}
 
 			for _, instructor := range lista {
-				fmt.Printf("ID: %d | Nombre: %s | Teléfono: %s | Especialidad: %s\n",
+				fmt.Printf("ID: %d | Nombre: %s | Telefono: %s | Especialidad: %s\n",
 					instructor.ID(), instructor.Nombre(),
 					instructor.Telefono(), instructor.Especialidad())
 			}
@@ -156,7 +151,7 @@ func menuInstructores(s *sistema.Sistema) {
 		case 0:
 			return
 		default:
-			fmt.Println("Opción no válida.")
+			fmt.Println("Opcion no valida.")
 		}
 	}
 }
@@ -164,22 +159,20 @@ func menuInstructores(s *sistema.Sistema) {
 // menuClases permite crear y consultar las clases disponibles.
 func menuClases(s *sistema.Sistema) {
 	for {
-		fmt.Println("\n--- Gestión de clases ---")
+		fmt.Println("\n--- Gestion de clases ---")
 		fmt.Println("1. Registrar clase")
 		fmt.Println("2. Listar clases")
 		fmt.Println("0. Volver")
-		opcion := leerEntero("Seleccione una opción: ")
+		opcion := leerEntero("Seleccione una opcion: ")
 
 		switch opcion {
 		case 1:
-			// Se solicitan los datos de la clase, incluyendo fecha,
-			// nivel requerido, instructor responsable y cupo máximo.
 			id := leerEntero("ID: ")
 			nombre := leerTexto("Nombre de la clase: ")
 			fecha := leerFecha("Fecha (AAAA-MM-DD): ")
 			nivel := leerTexto("Nivel requerido: ")
 			instructorID := leerEntero("ID del instructor: ")
-			cupo := leerEntero("Cupo máximo: ")
+			cupo := leerEntero("Cupo maximo: ")
 
 			clase, err := clases.NewClase(id, nombre, fecha, nivel, instructorID, cupo)
 			if err != nil {
@@ -187,7 +180,6 @@ func menuClases(s *sistema.Sistema) {
 				continue
 			}
 
-			// El sistema valida los datos y comprueba que exista el instructor.
 			if err := s.RegistrarClase(clase); err != nil {
 				fmt.Println("Error:", err)
 			} else {
@@ -195,7 +187,6 @@ func menuClases(s *sistema.Sistema) {
 			}
 
 		case 2:
-			// Se consultan las clases y se muestra su información principal.
 			lista := s.ListarClases()
 			if len(lista) == 0 {
 				fmt.Println("No hay clases registradas.")
@@ -211,24 +202,23 @@ func menuClases(s *sistema.Sistema) {
 		case 0:
 			return
 		default:
-			fmt.Println("Opción no válida.")
+			fmt.Println("Opcion no valida.")
 		}
 	}
 }
 
-// menuReservas gestiona la creación, consulta y cancelación de reservas.
+// menuReservas gestiona la creacion, consulta y cancelacion de reservas.
 func menuReservas(s *sistema.Sistema) {
 	for {
-		fmt.Println("\n--- Gestión de reservas ---")
+		fmt.Println("\n--- Gestion de reservas ---")
 		fmt.Println("1. Registrar reserva")
 		fmt.Println("2. Listar reservas")
 		fmt.Println("3. Cancelar reserva")
 		fmt.Println("0. Volver")
-		opcion := leerEntero("Seleccione una opción: ")
+		opcion := leerEntero("Seleccione una opcion: ")
 
 		switch opcion {
 		case 1:
-			// Se relaciona un alumno con una clase mediante una reserva.
 			id := leerEntero("ID de la reserva: ")
 			alumnoID := leerEntero("ID del alumno: ")
 			claseID := leerEntero("ID de la clase: ")
@@ -239,8 +229,6 @@ func menuReservas(s *sistema.Sistema) {
 				continue
 			}
 
-			// El sistema comprueba el nivel del alumno, los cupos disponibles
-			// y que no exista otra reserva activa para la misma clase.
 			if err := s.RegistrarReserva(reserva); err != nil {
 				fmt.Println("Error:", err)
 			} else {
@@ -248,7 +236,6 @@ func menuReservas(s *sistema.Sistema) {
 			}
 
 		case 2:
-			// Se muestran las reservas junto con su estado actual.
 			lista := s.ListarReservas()
 			if len(lista) == 0 {
 				fmt.Println("No hay reservas registradas.")
@@ -262,8 +249,6 @@ func menuReservas(s *sistema.Sistema) {
 			}
 
 		case 3:
-			// Al cancelar una reserva, el sistema cambia su estado.
-			// Las reservas canceladas dejan de ocupar un cupo de la clase.
 			id := leerEntero("ID de la reserva que desea cancelar: ")
 			if err := s.CancelarReserva(id); err != nil {
 				fmt.Println("Error:", err)
@@ -274,7 +259,7 @@ func menuReservas(s *sistema.Sistema) {
 		case 0:
 			return
 		default:
-			fmt.Println("Opción no válida.")
+			fmt.Println("Opcion no valida.")
 		}
 	}
 }
@@ -283,16 +268,14 @@ func menuReservas(s *sistema.Sistema) {
 func menuSeguimiento(s *sistema.Sistema) {
 	for {
 		fmt.Println("\n--- Seguimiento deportivo ---")
-		fmt.Println("1. Registrar evaluación")
+		fmt.Println("1. Registrar evaluacion")
 		fmt.Println("2. Listar evaluaciones")
 		fmt.Println("0. Volver")
-		opcion := leerEntero("Seleccione una opción: ")
+		opcion := leerEntero("Seleccione una opcion: ")
 
 		switch opcion {
 		case 1:
-			// Se registran las puntuaciones del alumno en tres habilidades.
-			// Cada puntuación debe encontrarse entre 1 y 5.
-			id := leerEntero("ID de la evaluación: ")
+			id := leerEntero("ID de la evaluacion: ")
 			alumnoID := leerEntero("ID del alumno: ")
 			claseID := leerEntero("ID de la clase: ")
 			equilibrio := leerEntero("Equilibrio (1-5): ")
@@ -309,17 +292,13 @@ func menuSeguimiento(s *sistema.Sistema) {
 				continue
 			}
 
-			// Se almacena la evaluación si los datos y las relaciones son válidos.
 			if err := s.RegistrarEvaluacion(evaluacion); err != nil {
 				fmt.Println("Error:", err)
 			} else {
-				fmt.Println("Evaluación registrada correctamente.")
+				fmt.Println("Evaluacion registrada correctamente.")
 			}
 
 		case 2:
-			// Se muestran las evaluaciones y el promedio de las tres habilidades.
-			// El promedio sirve como referencia y no modifica automáticamente
-			// el nivel del alumno.
 			lista := s.ListarEvaluaciones()
 			if len(lista) == 0 {
 				fmt.Println("No hay evaluaciones registradas.")
@@ -339,44 +318,32 @@ func menuSeguimiento(s *sistema.Sistema) {
 		case 0:
 			return
 		default:
-			fmt.Println("Opción no válida.")
+			fmt.Println("Opcion no valida.")
 		}
 	}
 }
 
-// main crea una instancia del sistema y mantiene activo el menú principal.
-// Desde aquí se accede a los diferentes módulos de la escuela de surf.
+// main carga los datos de demostracion e inicia el servidor web.
 func main() {
 	escuela := sistema.NewSistema()
 
-	for {
-		fmt.Println("\nSistema de Gestión para una Escuela de Surf")
-		fmt.Println("1. Gestión de alumnos")
-		fmt.Println("2. Gestión de instructores")
-		fmt.Println("3. Gestión de clases")
-		fmt.Println("4. Gestión de reservas")
-		fmt.Println("5. Seguimiento deportivo")
-		fmt.Println("6. Salir")
+	if err := cargarDatosDemo(escuela); err != nil {
+		fmt.Println("Error al cargar los datos de demostracion:", err)
+		return
+	}
 
-		opcion := leerEntero("Seleccione una opción: ")
+	fmt.Println("Datos de demostracion cargados correctamente.")
 
-		// Cada opción dirige al usuario al módulo correspondiente.
-		switch opcion {
-		case 1:
-			menuAlumnos(escuela)
-		case 2:
-			menuInstructores(escuela)
-		case 3:
-			menuClases(escuela)
-		case 4:
-			menuReservas(escuela)
-		case 5:
-			menuSeguimiento(escuela)
-		case 6:
-			fmt.Println("Saliendo del sistema...")
-			return
-		default:
-			fmt.Println("Opción no válida. Intente nuevamente.")
-		}
+	servidor := api.NuevoServidor(escuela)
+
+	fmt.Println("======================================")
+	fmt.Println(" SISTEMA DE GESTION - ESCUELA DE SURF")
+	fmt.Println("======================================")
+	fmt.Println("Servidor iniciado en: http://localhost:8080")
+	fmt.Println("API disponible en: http://localhost:8080/api")
+	fmt.Println("Presiona Ctrl + C para detener el servidor.")
+
+	if err := http.ListenAndServe(":8080", servidor.Handler()); err != nil {
+		fmt.Println("Error al iniciar el servidor:", err)
 	}
 }
